@@ -1,0 +1,34 @@
+{
+  "sample_0003_mri_us_male-base": {
+    "ocr_exact": 6,
+    "phileas_exact": 3,
+    "presidio_exact": 9,
+    "png_box_black": 16,
+    "pdf_box_black": 16,
+    "entities": 16
+  },
+  "sample_0003_mri_us_male-hard": {
+    "ocr_exact": 6,
+    "phileas_exact": 3,
+    "presidio_exact": 9,
+    "png_box_black": 16,
+    "pdf_box_black": 16,
+    "entities": 16
+  },
+  "sample_0001_ct_canada_male-base": {
+    "ocr_exact": 8,
+    "phileas_exact": 6,
+    "presidio_exact": 12,
+    "png_box_black": 25,
+    "pdf_box_black": 25,
+    "entities": 25
+  },
+  "sample_0001_ct_canada_male-hard": {
+    "ocr_exact": 13,
+    "phileas_exact": 6,
+    "presidio_exact": 12,
+    "png_box_black": 25,
+    "pdf_box_black": 25,
+    "entities": 25
+  }
+}
