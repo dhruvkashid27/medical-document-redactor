@@ -1,0 +1,6 @@
+rapidocr-onnxruntime==1.4.4
+phileas-redact==1.0.0
+Pillow>=11
+numpy
+opencv-python
+PyMuPDF>=1.24
