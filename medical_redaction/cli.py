@@ -4,18 +4,18 @@ import argparse
 from pathlib import Path
 import sys
 
-from redactor import PngRedactor
+from medical_redaction.redactor import PngRedactor
 
 
 def main():
     parser = argparse.ArgumentParser(description="Redact or inspect a PNG or multi-page PDF.")
-    legacy = len(sys.argv) > 1 and sys.argv[1] not in ("redact", "scan", "-h", "--help")
+    legacy = len(sys.argv) > 1 and sys.argv[1] not in ("redact", "scan", "verify", "-h", "--help")
     if legacy:
         parser.add_argument("input", type=Path)
         parser.add_argument("output", type=Path)
         parser.add_argument("--selective", action="store_true")
     else:
-        parser.add_argument("command", choices=("redact", "scan"),
+        parser.add_argument("command", choices=("redact", "scan", "verify"),
                             help="Black out likely PHI or draw debug outlines.")
         parser.add_argument("input", type=Path)
         parser.add_argument("-o", "--output", type=Path, help="New output path in the input format.")
@@ -29,13 +29,15 @@ def main():
     extension = ".png" if legacy else args.input.suffix.lower()
     if extension not in (".png", ".pdf"):
         parser.error("Supply a PNG or PDF input.")
+    if not legacy and args.command == "verify" and extension != ".pdf":
+        parser.error("verify requires a PDF")
     page_regions = {}
     for page, *box in getattr(args, "page_box", []):
         if extension != ".pdf":
             parser.error("--page-box requires PDF input.")
         page_regions.setdefault(page, []).append(tuple(box))
     if args.output is None:
-        suffix = "redacted" if args.command == "redact" else "scan"
+        suffix = "redacted" if args.command == "redact" else args.command
         args.output = args.input.with_name(f"{args.input.stem}-{suffix}{extension}")
     if args.output.suffix.lower() != extension:
         parser.error(f"Choose an output filename ending in {extension}.")
@@ -48,7 +50,7 @@ def main():
         if legacy:
             output = engine.redact(data, selective=args.selective, regions=regions)
         elif extension == ".pdf":
-            from pdf_redactor import PdfRedactor
+            from medical_redaction.pdf_redactor import PdfRedactor
 
             output = PdfRedactor(engine).process(data, mode=args.command, regions=regions,
                                                   page_regions=page_regions)
@@ -66,7 +68,7 @@ def main():
     except (OSError, ValueError, SyntaxError) as error:
         parser.exit(1, f"Redaction failed: {error}\n")
     print(f"Saved {args.output}")
-    if not legacy and args.command == "scan":
+    if not legacy and args.command in ("scan", "verify"):
         print("Debug preview contains the original identifiers.")
     else:
         print("Review the output for missed identifiers before sharing.")

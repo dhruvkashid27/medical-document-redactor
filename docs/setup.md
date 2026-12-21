@@ -1,6 +1,6 @@
 # Setup and verification
 
-Use a fresh clone to reproduce the published example. Install Git and 64-bit CPython 3.12 first. Although the project declares Python 3.10 or newer, its pinned RapidOCR 1.4.4 dependency requires Python below 3.13. Python 3.12 on Windows is the configuration used for verification. Other platforms need compatible OpenCV and ONNX Runtime packages.
+Use a fresh clone to reproduce the published example. Install Git and 64-bit CPython 3.12 first. The project supports Python 3.10 through 3.12 to match its pinned RapidOCR dependency. Python 3.12 on Windows is the configuration used for verification. Other platforms need compatible OpenCV and ONNX Runtime packages.
 
 ```shell
 git clone https://github.com/dhruvkashid27/medical-redaction-benchmark.git
@@ -12,8 +12,8 @@ cd medical-redaction-benchmark
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install .
-.\.venv\Scripts\redactor scan demo.png -o review-scan.png
-.\.venv\Scripts\redactor redact demo.png -o review-redacted.png
+.\.venv\Scripts\redactor scan data/demo.png -o review-scan.png
+.\.venv\Scripts\redactor redact data/demo.png -o review-redacted.png
 .\.venv\Scripts\python -m unittest -v
 ```
 
@@ -25,16 +25,16 @@ To use the short `redactor` command in PowerShell, activate the environment with
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-redactor scan demo.png -o review-scan.png
-redactor redact demo.png -o review-redacted.png
+redactor scan data/demo.png -o review-scan.png
+redactor redact data/demo.png -o review-redacted.png
 python -m unittest -v
 ```
 
-Installation downloads dependencies and installs the `redactor` command. Image processing runs locally using the OCR models packaged with RapidOCR. For a development checkout, install with `python -m pip install -e .` to pick up edits without reinstalling. The dependencies are listed in [requirements.txt](requirements.txt). Some versions are ranges or unpinned, so a later install can resolve different versions.
+Installation downloads dependencies and installs the `redactor` command. Image processing runs locally using the OCR models packaged with RapidOCR. For a development checkout, install with `python -m pip install -e .` to pick up edits without reinstalling. The dependencies are listed in [requirements.txt](../requirements.txt). Some versions are ranges or unpinned, so a later install can resolve different versions.
 
 ### Check the result
 
-The PNG and PDF unit tests should pass. Compare the two generated files with `demo-scan.png` and `demo-redacted.png` in the clone. The name, email and record number should be outlined in red or covered in black. The view label should stay readable. Start with new output names on repeat runs because the CLI refuses to overwrite files.
+The PNG and PDF unit tests should pass. Compare the two generated files with `data/demo-scan.png` and `data/demo-redacted.png` in the clone. The name, email and record number should be outlined in red or covered in black. The view label should stay readable. Start with new output names on repeat runs because the CLI refuses to overwrite files.
 
 If Python reports a missing `cv2`, run the install and test commands with the same virtual-environment interpreter. If the CLI reports that it found no text, inspect the image and supply a manual `--box` for each region that needs covering.
 
@@ -52,7 +52,7 @@ Download the following two files to a local data folder for the optional integra
 With the project environment active, run:
 
 ```shell
-python check_public_samples.py data/organamnist.npz data/MCUCXR_0001_0.png
+python -m benchmarks.check_public_samples data/organamnist.npz data/MCUCXR_0001_0.png
 ```
 
 The check creates a two-page PDF in memory. It adds a fictional name and an approved view label to each page, runs both modes, and checks the rendered regions. The targets are added for testing because dataset disease labels do not identify the locations of PHI. This check does not measure clinical de-identification accuracy.
@@ -62,8 +62,8 @@ The check creates a two-page PDF in memory. It adds a fictional name and an appr
 From this project folder, install the optional benchmark dependencies and run the pilot:
 
 ```powershell
-uv pip install --python .\.venv\Scripts\python.exe -r requirements-benchmark.txt
-.\.venv\Scripts\python.exe benchmark_pib.py
+uv pip install --python .\.venv\Scripts\python.exe -r benchmarks/requirements-benchmark.txt
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_pib
 ```
 
 The runner downloads two synthetic report pages from [Paint It, Black](https://huggingface.co/datasets/disi-unibo-nlp/paint-it-black), one MRI and one CT, in clean and hard versions. Downloads are cached under `output/pib-pilot`. Each folder contains the reference annotations, a PNG, an image-only PDF made from that PNG, both redacted outputs, and a CSV with one row per identifier.

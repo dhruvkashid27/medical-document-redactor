@@ -43,11 +43,11 @@ class PngRedactor:
         """Black out likely PHI and uncertain text; keep known view labels."""
         return self._process(data, regions, "redact")
 
-    def scan(self, data: bytes, *, regions=()) -> bytes:
+    def scan(self, data: bytes, *, regions=(), audit=None) -> bytes:
         """Return a debug PNG with visible text and hollow red/green outlines."""
-        return self._process(data, regions, "scan")
+        return self._process(data, regions, "scan", audit)
 
-    def _process(self, data, regions, mode):
+    def _process(self, data, regions, mode, audit=None):
         with Image.open(BytesIO(data), formats=["PNG"]) as source:
             source.verify()
         with Image.open(BytesIO(data), formats=["PNG"]) as source:
@@ -82,7 +82,7 @@ class PngRedactor:
         if not boxes and not regions:
             raise ValueError("No text detected. Review the image and supply --box if needed.")
 
-        service = FilterService() if mode == "selective" else None
+        service = FilterService() if mode == "selective" or audit is not None else None
         decisions = []
         for box in boxes or []:
             xs, ys = zip(*box)
@@ -90,6 +90,7 @@ class PngRedactor:
             top = max(0, floor(min(ys)) - 4)
             right = min(width, ceil(max(xs)) + 5)
             bottom = min(height, ceil(max(ys)) + 5)
+            reason = "Uncertain OCR"
             sensitive = True
             if mode != "all":
                 crop = preview[top:bottom, left:right]
@@ -97,13 +98,23 @@ class PngRedactor:
                 if recognized:
                     text, confidence = recognized[0][:2]
                     if text.strip() and confidence >= 0.9:
-                        if service is None:
+                        if mode != "selective":
                             sensitive = " ".join(text.upper().split()) not in VIEW_LABELS
+                            reason = "Default mask" if sensitive else "View label"
+                            if audit is not None and sensitive:
+                                spans = service.filter(self.policy, "image", "page", text).spans
+                                rules = sorted({str(s.filter_type) for s in spans if s.applied})
+                                if rules:
+                                    reason = "Phileas: " + ", ".join(rules)
                         else:
                             result = service.filter(self.policy, "image", "page", text)
                             sensitive = bool(result.spans)
+            if audit is not None:
+                audit.append((left, top, sensitive, reason))
             decisions.append(((left, top, right, bottom), sensitive))
 
+        if audit is not None:
+            audit.extend((x, y, True, "Manual box") for x, y, _, _ in regions)
         decisions.extend((region, True) for region in regions)
         if mode == "scan":
             if pixels.ndim == 2:

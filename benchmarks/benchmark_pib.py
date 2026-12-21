@@ -14,10 +14,10 @@ from phileas.services.filter_service import FilterService
 from presidio_analyzer import AnalyzerEngine
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
-from pdf_redactor import PdfRedactor
-from redactor import PngRedactor
+from medical_redaction.pdf_redactor import PdfRedactor
+from medical_redaction.redactor import PngRedactor
 
-OUTPUT = Path(__file__).resolve().parent / "output" / "pib-pilot"
+OUTPUT = Path(__file__).resolve().parents[1] / "output" / "pib-pilot"
 ROWS = "https://datasets-server.huggingface.co/rows?dataset=disi-unibo-nlp%2Fpaint-it-black&config=default"
 SAMPLES = {0: "sample_0003_mri_us_male.pdf", 104: "sample_0001_ct_canada_male.pdf"}
 

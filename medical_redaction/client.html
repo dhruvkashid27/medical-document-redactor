@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Medical redaction review</title>
+<style>
+  body { max-width: 40rem; margin: 4rem auto; padding: 1rem; font: 1rem/1.5 system-ui; color: #233239 }
+  [hidden] { display: none }
+  label, button, output, a { display: block; margin: 1rem 0 }
+  input, select, button { font: inherit }
+</style>
+<h1>Medical redaction review</h1>
+<p>Select a synthetic PNG or PDF. The server processes the file. Review copies show the original text.</p>
+<form>
+  <label>File <input type="file" accept=".pdf,.png" required></label>
+  <label>Action <select>
+    <option value="verify">Verify PDF with decision labels</option>
+    <option value="scan">Scan with colored outlines</option>
+    <option value="redact">Create redacted copy</option>
+  </select></label>
+  <button>Process file</button>
+</form>
+<output aria-live="polite"></output>
+<a hidden>Download result</a>
+<script>
+  const form = document.querySelector("form");
+  const output = document.querySelector("output");
+  const link = document.querySelector("a");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = form.querySelector("input").files[0];
+    const action = form.querySelector("select").value;
+    const isPdf = file.name.toLowerCase().endsWith(".pdf");
+    if (link.href) URL.revokeObjectURL(link.href);
+    link.removeAttribute("href");
+    link.hidden = true;
+    if (action === "verify" && !isPdf) {
+      output.textContent = "Choose a PDF for verification or use Scan for a PNG.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    output.textContent = "Processing on the server…";
+    try {
+      const response = await fetch("/v1/" + action, {
+        method: "POST", body: file,
+        headers: {"Content-Type": isPdf ? "application/pdf" : "image/png"}
+      });
+      if (!response.ok) throw new Error(await response.text());
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = file.name.replace(/\.[^.]+$/, "") + "-" + action + (isPdf ? ".pdf" : ".png");
+      link.hidden = false;
+      output.textContent = "Processing complete.";
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>

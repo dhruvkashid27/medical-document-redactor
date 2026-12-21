@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
-from redactor import PngRedactor
+from medical_redaction.redactor import PngRedactor
 
 
 def png(image, **options):
@@ -37,7 +37,7 @@ class RedactionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             src, dst = (Path(folder) / name for name in ("input.png", "output.png"))
             src.write_bytes(self.data)
-            cmd = [sys.executable, str(Path(__file__).with_name("cli.py")), str(src), str(dst)]
+            cmd = [sys.executable, "-m", "medical_redaction.cli", str(src), str(dst)]
             subprocess.run(cmd, check=True, capture_output=True)
             with Image.open(dst) as output:
                 self.assertFalse(output.info)

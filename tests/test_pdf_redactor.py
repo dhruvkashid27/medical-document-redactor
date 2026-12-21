@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pymupdf
 
-from pdf_redactor import PdfRedactor
-from redactor import PngRedactor
+from medical_redaction.pdf_redactor import PdfRedactor
+from medical_redaction.redactor import PngRedactor
 
 
 def sample():
@@ -29,9 +29,8 @@ class PdfTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "study.pdf"
             src.write_bytes(sample())
-            cli = Path(__file__).with_name("cli.py")
             for mode, suffix in [("redact", "redacted"), ("scan", "scan")]:
-                command = [sys.executable, str(cli), mode, str(src)]
+                command = [sys.executable, "-m", "medical_redaction.cli", mode, str(src)]
                 subprocess.run(command, check=True, capture_output=True)
                 with pymupdf.open(src.with_stem("study-" + suffix)) as out:
                     self.assertEqual(len(out), 2)
