@@ -5,14 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "medical-png-redactor"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dynamic = ["dependencies"]
 
 [project.scripts]
-redactor = "cli:main"
+redactor = "medical_redaction.cli:main"
 
 [tool.setuptools]
-py-modules = ["cli", "redactor", "pdf_redactor"]
+packages = ["medical_redaction"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+medical_redaction = ["client.html"]

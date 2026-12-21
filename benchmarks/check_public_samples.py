@@ -9,8 +9,8 @@ import numpy as np
 import pymupdf
 from PIL import Image
 
-from pdf_redactor import PdfRedactor
-from redactor import PngRedactor
+from medical_redaction.pdf_redactor import PdfRedactor
+from medical_redaction.redactor import PngRedactor
 
 
 def check(ct_archive: Path, radiograph: Path) -> None:

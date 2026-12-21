@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+output/
+*.pdf
+*.png
+!data/verify.pdf
+!data/demo-verify.pdf
+data/*.npz
